@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WorkBuddy 初中英语教学 AI Skill 操作手册：安装、提示词、输出与场景推荐">
+  <title>初中英语教学 AI Skill 操作手册</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       Design Tokens
+       ========================================================= */
+    :root {
+      --color-primary: #2563EB;
+      --color-primary-hover: #1D4ED8;
+      --color-primary-subtle: #EFF6FF;
+      --color-primary-muted: #DBEAFE;
+      --color-accent: #D97706;
+      --color-accent-hover: #B45309;
+      --color-accent-subtle: #FFFBEB;
+      --color-success: #059669;
+      --color-success-subtle: #ECFDF5;
+      --color-warning: #D97706;
+      --color-error: #DC2626;
+      --color-info: #2563EB;
+      --color-neutral-900: #111827;
+      --color-neutral-800: #1F2937;
+      --color-neutral-700: #374151;
+      --color-neutral-600: #4B5563;
+      --color-neutral-500: #6B7280;
+      --color-neutral-400: #9CA3AF;
+      --color-neutral-300: #D1D5DB;
+      --color-neutral-200: #E5E7EB;
+      --color-neutral-100: #F3F4F6;
+      --color-neutral-50: #F9FAFB;
+      --color-surface: #FFFFFF;
+      --color-background: #F8FAFC;
+      --color-shadow: rgba(15, 23, 42, 0.08);
+      --color-shadow-strong: rgba(15, 23, 42, 0.12);
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-inset: inset 0 2px 4px rgba(15, 23, 42, 0.03);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 999px;
+
+      --font-sans: "Noto Sans SC", "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+
+      --sidebar-width: 280px;
+      --content-max-width: 860px;
+      --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =========================================================
+       Reset & Base
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    body {
+      margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 1.75;
+      color: var(--color-neutral-800); background: var(--color-background);
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: var(--color-primary); text-decoration: none; transition: color var(--transition-base); }
+    a:hover { color: var(--color-primary-hover); text-decoration: underline; }
+    a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--color-primary); outline-offset: 2px;
+    }
+    img { max-width: 100%; display: block; }
+    ul, ol { padding-left: 1.4em; }
+    li { margin-bottom: 0.4em; }
+    p { margin: 0 0 1em; }
+    p:last-child { margin-bottom: 0; }
+
+    /* =========================================================
+       Utilities
+       ========================================================= */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .highlight { background: #FEF08A; padding: 0 2px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(250,204,21,0.4); }
+
+    /* =========================================================
+       Scroll Progress
+       ========================================================= */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      width: 0%; z-index: 1000; transition: width 0.1s linear;
+    }
+
+    /* =========================================================
+       Sidebar
+       ========================================================= */
+    .sidebar {
+      position: fixed; left: 0; top: 0; width: var(--sidebar-width); height: 100vh;
+      background: var(--color-surface); border-right: 1px solid var(--color-neutral-200);
+      padding: 28px 18px; overflow-y: auto; z-index: 100;
+      display: flex; flex-direction: column; scrollbar-width: thin;
+      scrollbar-color: var(--color-neutral-300) transparent;
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--color-neutral-300); border-radius: 3px; }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--color-primary), #60A5FA);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 20px; box-shadow: var(--shadow-md);
+    }
+    .brand-text h1 { margin: 0; font-size: 17px; font-weight: 700; color: var(--color-neutral-900); line-height: 1.3; }
+    .brand-text span { display: block; font-size: 12px; color: var(--color-neutral-500); margin-top: 2px; }
+    .nav-divider { height: 1px; background: var(--color-neutral-200); margin: 20px 0 16px; }
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--color-neutral-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; padding-left: 10px; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      color: var(--color-neutral-600); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all var(--transition-base);
+      margin-bottom: 4px; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: var(--color-neutral-100); color: var(--color-neutral-900); }
+    .nav-item.active { background: var(--color-primary-subtle); color: var(--color-primary); box-shadow: var(--shadow-xs); }
+    .nav-item small { font-size: 12px; color: var(--color-neutral-500); font-weight: 400; transition: color var(--transition-base); }
+    .nav-item.active small { color: var(--color-primary); opacity: 0.75; }
+    .nav-item .nav-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 4px; background: var(--color-neutral-200);
+      color: var(--color-neutral-600); font-size: 10px; font-weight: 700; margin-right: 8px;
+      transition: all var(--transition-base);
+    }
+    .nav-item.active .nav-num { background: var(--color-primary); color: #fff; }
+
+    /* =========================================================
+       Mobile Header & Overlay
+       ========================================================= */
+    .mobile-header {
+      display: none; position: fixed; top: 0; left: 0; right: 0; height: 60px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-neutral-200); z-index: 90;
+      align-items: center; justify-content: space-between; padding: 0 16px;
+    }
+    .menu-toggle {
+      width: 40px; height: 40px; border-radius: var(--radius-md); border: 1px solid var(--color-neutral-200);
+      background: var(--color-surface); color: var(--color-neutral-700); font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition-base); box-shadow: var(--shadow-sm);
+    }
+    .menu-toggle:hover { background: var(--color-neutral-100); border-color: var(--color-neutral-300); }
+    .mobile-title { font-size: 15px; font-weight: 600; color: var(--color-neutral-900); }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.35); opacity: 0; pointer-events: none;
+      transition: opacity var(--transition-base); z-index: 95;
+    }
+    .overlay.active { opacity: 1; pointer-events: auto; }
+
+    /* =========================================================
+       Main Content
+       ========================================================= */
+    .main { margin-left: var(--sidebar-width); min-height: 100vh; }
+    .section {
+      max-width: var(--content-max-width); margin: 0 auto; padding: 80px 40px;
+    }
+    .section:not(:first-of-type) { border-top: 1px solid var(--color-neutral-200); }
+
+    .section-header { margin-bottom: 32px; }
+    .section-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--color-primary);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+    }
+    .section-eyebrow::before {
+      content: ""; display: inline-block; width: 18px; height: 2px;
+      background: var(--color-primary); border-radius: 2px;
+    }
+    h2.section-title { font-size: 32px; font-weight: 700; color: var(--color-neutral-900); line-height: 1.25; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .section-lead { font-size: 17px; color: var(--color-neutral-500); line-height: 1.7; max-width: 680px; margin: 0; }
+
+    /* =========================================================
+       Hero
+       ========================================================= */
+    .hero {
+      position: relative; border-radius: var(--radius-xl); overflow: hidden;
+      background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 50%, #60A5FA 100%);
+      color: #fff; padding: 56px 48px; margin-bottom: 40px;
+      box-shadow: var(--shadow-xl);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.16) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero h2 { font-size: 42px; font-weight: 700; margin: 0 0 14px; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero p { font-size: 18px; opacity: 0.92; margin: 0 0 28px; max-width: 620px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-badge {
+      background: rgba(255,255,255,0.16); color: #fff; padding: 7px 14px;
+      border-radius: var(--radius-full); font-size: 13px; font-weight: 500;
+      backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* =========================================================
+       Cards
+       ========================================================= */
+    .card {
+      background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg); padding: 28px; margin-bottom: 24px;
+      box-shadow: var(--shadow-sm); transition: box-shadow var(--transition-base), transform var(--transition-base);
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card-title { margin: 0 0 18px; font-size: 20px; font-weight: 600; color: var(--color-neutral-900); display: flex; align-items: center; gap: 10px; }
+    .card-title .icon { font-size: 22px; line-height: 1; }
+    .card-subtitle { font-size: 15px; font-weight: 600; color: var(--color-neutral-700); margin: 24px 0 12px; }
+
+    /* =========================================================
+       Search
+       ========================================================= */
+    .search-wrap { position: sticky; top: 20px; z-index: 50; margin-bottom: 32px; }
+    .search-bar {
+      display: flex; align-items: center; gap: 12px; max-width: 520px;
+      background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-full); padding: 12px 18px;
+      box-shadow: var(--shadow-md); transition: all var(--transition-base);
+    }
+    .search-bar:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(37,99,235,0.12); }
+    .search-icon { color: var(--color-neutral-400); font-size: 16px; flex-shrink: 0; }
+    .search-input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 14px; color: var(--color-neutral-800); min-width: 0;
+    }
+    .search-input::placeholder { color: var(--color-neutral-400); }
+    .search-hint {
+      font-size: 11px; color: var(--color-neutral-400); background: var(--color-neutral-100);
+      padding: 3px 8px; border-radius: 4px; font-family: var(--font-mono); flex-shrink: 0;
+    }
+    .search-status { font-size: 12px; color: var(--color-neutral-500); margin-top: 8px; padding-left: 8px; min-height: 18px; }
+    .search-status strong { color: var(--color-primary); }
+
+    /* =========================================================
+       Buttons
+       ========================================================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+      cursor: pointer; border: none; transition: all var(--transition-base); min-height: 40px;
+    }
+    .btn-primary { background: var(--color-primary); color: #fff; box-shadow: var(--shadow-xs); }
+    .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.25); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary { background: var(--color-accent); color: #fff; }
+    .btn-secondary:hover { background: var(--color-accent-hover); transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--color-neutral-600); border: 1px solid var(--color-neutral-200); }
+    .btn-ghost:hover { background: var(--color-neutral-100); color: var(--color-neutral-900); }
+
+    /* =========================================================
+       Skill Grid
+       ========================================================= */
+    .skill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .skill-card {
+      background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg); padding: 24px; cursor: pointer;
+      transition: all var(--transition-base); box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+    }
+    .skill-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--color-primary); transform: scaleX(0); transition: transform var(--transition-base);
+    }
+    .skill-card:hover { border-color: var(--color-primary-muted); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .skill-card:hover::before { transform: scaleX(1); }
+    .skill-card .icon-wrap {
+      width: 48px; height: 48px; border-radius: var(--radius-md);
+      background: var(--color-primary-subtle); color: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 16px;
+    }
+    .skill-card h4 { margin: 0 0 8px; font-size: 17px; font-weight: 600; color: var(--color-neutral-900); }
+    .skill-card p { margin: 0; font-size: 14px; color: var(--color-neutral-500); line-height: 1.65; flex: 1; }
+    .skill-card .tag { margin-top: 16px; }
+
+    /* =========================================================
+       Tags / Badges
+       ========================================================= */
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 500;
+      background: var(--color-primary-subtle); color: var(--color-primary);
+    }
+    .tag-success { background: var(--color-success-subtle); color: var(--color-success); }
+    .tag-accent { background: var(--color-accent-subtle); color: var(--color-accent); }
+    .tag-neutral { background: var(--color-neutral-100); color: var(--color-neutral-600); }
+
+    /* =========================================================
+       Steps
+       ========================================================= */
+    .steps { position: relative; padding-left: 28px; }
+    .steps::before {
+      content: ""; position: absolute; left: 16px; top: 8px; bottom: 24px;
+      width: 2px; background: var(--color-neutral-200); border-radius: 1px;
+    }
+    .step {
+      position: relative; padding-left: 32px; padding-bottom: 24px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-num {
+      position: absolute; left: -28px; top: 0;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--color-surface); border: 2px solid var(--color-neutral-200);
+      color: var(--color-neutral-600); font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition-base); z-index: 1;
+    }
+    .step:hover .step-num { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-subtle); }
+    .step-title { font-size: 16px; font-weight: 600; color: var(--color-neutral-900); margin-bottom: 6px; }
+    .step-desc { font-size: 14px; color: var(--color-neutral-600); line-height: 1.7; }
+    .step-desc strong { color: var(--color-neutral-800); }
+
+    /* =========================================================
+       Tool List
+       ========================================================= */
+    .tool-list { display: grid; gap: 16px; }
+    .tool-item {
+      display: flex; gap: 16px; background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-md); padding: 18px; align-items: flex-start;
+      transition: all var(--transition-base); cursor: default;
+    }
+    .tool-item:hover { border-color: var(--color-primary-muted); box-shadow: var(--shadow-sm); }
+    .tool-num {
+      flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--color-accent-subtle); color: var(--color-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px;
+    }
+    .tool-item h5 { margin: 0 0 5px; font-size: 15px; font-weight: 600; color: var(--color-neutral-900); }
+    .tool-item p { margin: 0; font-size: 14px; color: var(--color-neutral-500); line-height: 1.65; }
+    .tool-out { display: inline-flex; margin-top: 10px; font-size: 12px; color: var(--color-success); font-weight: 600; background: var(--color-success-subtle); padding: 4px 10px; border-radius: var(--radius-full); }
+
+    /* =========================================================
+       Tabs
+       ========================================================= */
+    .tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid var(--color-neutral-200); padding-bottom: 2px; }
+    .tab {
+      padding: 12px 18px; cursor: pointer; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-size: 14px; font-weight: 500; color: var(--color-neutral-500);
+      transition: all var(--transition-base); position: relative; border: none; background: transparent;
+    }
+    .tab:hover { color: var(--color-neutral-800); background: var(--color-neutral-50); }
+    .tab.active { color: var(--color-primary); background: var(--color-primary-subtle); }
+    .tab.active::after {
+      content: ""; position: absolute; bottom: -3px; left: 0; right: 0; height: 2px;
+      background: var(--color-primary); border-radius: 2px 2px 0 0;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =========================================================
+       Prompt Boxes
+       ========================================================= */
+    .prompt-box {
+      background: #0F172A; color: #E2E8F0; border-radius: var(--radius-md);
+      padding: 20px 22px; font-family: var(--font-mono); font-size: 13px; line-height: 1.7;
+      position: relative; margin-bottom: 16px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--shadow-md);
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+    .prompt-box:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .prompt-box code { color: #93C5FD; background: rgba(147,197,253,0.12); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .prompt-box .copy {
+      position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.1); color: #E2E8F0; padding: 6px 12px;
+      border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 500;
+      transition: all var(--transition-base); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .prompt-box .copy:hover { background: rgba(255,255,255,0.18); }
+    .prompt-box .copy.copied { background: var(--color-success); border-color: var(--color-success); }
+
+    /* =========================================================
+       FAQ
+       ========================================================= */
+    .faq-list { display: grid; gap: 12px; }
+    .faq-item {
+      background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-xs);
+    }
+    .faq-q {
+      width: 100%; padding: 16px 18px; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center;
+      background: transparent; border: none; font-size: 15px; font-weight: 500;
+      color: var(--color-neutral-800); text-align: left; transition: background var(--transition-base);
+    }
+    .faq-q:hover { background: var(--color-neutral-50); }
+    .faq-icon {
+      width: 22px; height: 22px; border-radius: 50%; background: var(--color-primary-subtle);
+      color: var(--color-primary); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 500; flex-shrink: 0; transition: transform var(--transition-base);
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a {
+      display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--transition-slow);
+    }
+    .faq-item.open .faq-a { grid-template-rows: 1fr; }
+    .faq-a-inner {
+      overflow: hidden; font-size: 14px; color: var(--color-neutral-600); line-height: 1.75;
+    }
+    .faq-a-inner > div { padding: 0 18px 18px; }
+
+    /* =========================================================
+       Tables
+       ========================================================= */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--color-neutral-200); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--color-neutral-200); }
+    th { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 600; font-size: 13px; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr { transition: background var(--transition-base); }
+    tbody tr:hover { background: var(--color-neutral-50); }
+    td { color: var(--color-neutral-700); }
+
+    /* =========================================================
+       Output Flow
+       ========================================================= */
+    .output-flow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 20px 0; }
+    .output-node {
+      background: var(--color-surface); border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-md); padding: 14px 18px; font-size: 13px; text-align: center;
+      min-width: 120px; box-shadow: var(--shadow-sm);
+    }
+    .output-node strong { display: block; font-size: 14px; color: var(--color-primary); margin-bottom: 4px; }
+    .output-arrow { color: var(--color-neutral-400); font-size: 18px; }
+
+    /* =========================================================
+       Info / Tip Boxes
+       ========================================================= */
+    .tip {
+      display: flex; gap: 14px; background: var(--color-accent-subtle);
+      border: 1px solid rgba(217,119,6,0.15); border-radius: var(--radius-md);
+      padding: 16px 18px; font-size: 14px; color: var(--color-neutral-700); line-height: 1.7;
+    }
+    .tip-icon { font-size: 20px; flex-shrink: 0; }
+    .tip strong { color: var(--color-accent); }
+
+    /* =========================================================
+       Back to Top
+       ========================================================= */
+    .back-top {
+      position: fixed; right: 24px; bottom: 24px; width: 46px; height: 46px;
+      background: var(--color-surface); color: var(--color-primary); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--color-neutral-200);
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: all var(--transition-base); z-index: 200; font-size: 18px;
+    }
+    .back-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .back-top:hover { background: var(--color-primary); color: #fff; transform: translateY(-2px); }
+
+    /* =========================================================
+       Footer
+       ========================================================= */
+    .page-footer { text-align: center; padding: 48px 24px; color: var(--color-neutral-400); font-size: 13px; border-top: 1px solid var(--color-neutral-200); }
+
+    /* =========================================================
+       Responsive
+       ========================================================= */
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); transition: transform var(--transition-slow); box-shadow: var(--shadow-xl); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding-top: 60px; }
+      .mobile-header { display: flex; }
+      .section { padding: 56px 20px; }
+      .skill-grid { grid-template-columns: 1fr; }
+      .hero { padding: 40px 28px; }
+      .hero h2 { font-size: 30px; }
+      .section-title { font-size: 26px; }
+      .steps { padding-left: 0; }
+      .steps::before { display: none; }
+      .step-num { position: static; margin-bottom: 12px; }
+      .step { padding-left: 0; display: flex; flex-direction: column; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 32px 22px; border-radius: var(--radius-md); }
+      .hero h2 { font-size: 26px; }
+      .hero p { font-size: 15px; }
+      .card { padding: 20px; }
+      .output-flow { flex-direction: column; align-items: stretch; }
+      .output-arrow { transform: rotate(90deg); text-align: center; }
+      .prompt-box { padding: 18px; }
+      .prompt-box .copy { position: static; margin-bottom: 10px; }
+    }
+    @media (min-width: 1024px) {
+      .mobile-header { display: none !important; }
+      .overlay { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="mobile-header" role="banner">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebar">
+      <span aria-hidden="true">☰</span>
+    </button>
+    <span class="mobile-title">英语教学 Skill 手册</span>
+    <span style="width:40px"></span>
+  </header>
+
+  <div class="overlay" id="overlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="页面导航">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🦉</div>
+      <div class="brand-text">
+        <h1>教学 AI 助手</h1>
+        <span>初中英语 Skill 手册</span>
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+    <div class="nav-label">目录</div>
+    <nav>
+      <ul class="nav-list" id="navList">
+        <li><button class="nav-item active" data-target="start" onclick="jumpTo('start')" aria-current="true"><span><span class="nav-num">01</span>开始使用</span><small>安装与入口</small></button></li>
+        <li><button class="nav-item" data-target="overview" onclick="jumpTo('overview')"><span><span class="nav-num">02</span>Skill 总览</span><small>四大工具包</small></button></li>
+        <li><button class="nav-item" data-target="vocab" onclick="jumpTo('vocab')"><span><span class="nav-num">03</span>词汇教学工具</span><small>6 大功能</small></button></li>
+        <li><button class="nav-item" data-target="lesson" onclick="jumpTo('lesson')"><span><span class="nav-num">04</span>单元教学设计</span><small>教案与课件</small></button></li>
+        <li><button class="nav-item" data-target="exam" onclick="jumpTo('exam')"><span><span class="nav-num">05</span>英语试卷命制</span><small>7 步协同</small></button></li>
+        <li><button class="nav-item" data-target="prompts" onclick="jumpTo('prompts')"><span><span class="nav-num">06</span>提示词示例库</span><small>直接复制</small></button></li>
+        <li><button class="nav-item" data-target="output" onclick="jumpTo('output')"><span><span class="nav-num">07</span>输出结果说明</span><small>文件格式</small></button></li>
+        <li><button class="nav-item" data-target="scenarios" onclick="jumpTo('scenarios')"><span><span class="nav-num">08</span>教学场景推荐</span><small>按场景选工具</small></button></li>
+        <li><button class="nav-item" data-target="faq" onclick="jumpTo('faq')"><span><span class="nav-num">09</span>常见问题</span><small>疑难解答</small></button></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main" id="main" role="main">
+
+    <!-- 开始使用 -->
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="hero">
+        <div class="hero-content">
+          <h2 id="start-title">初中英语教学 AI Skill 操作手册</h2>
+          <p>基于 WorkBuddy，为一线英语教师量身打造的词汇、备课、命题三大套件。安装一个入口，按场景调用，生成可直接上课使用的教案、课件与试卷。</p>
+          <div class="hero-badges">
+            <span class="hero-badge">外研版 7A-9A</span>
+            <span class="hero-badge">2025 新课标</span>
+            <span class="hero-badge">浙江 / 温州题型</span>
+            <span class="hero-badge">一键生成课件 / 试卷</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-bar" role="search">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="搜索关键词，如“安装”“提示词”“词汇分级”…" aria-label="页面内搜索" autocomplete="off">
+          <span class="search-hint" aria-hidden="true">Enter</span>
+        </div>
+        <div class="search-status" id="searchStatus" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">📦</span>本手册能帮您解决什么？</h3>
+        <p>您已经设计好了多个英语教学 Skill，但老师们拿到后可能会遇到这些困惑：</p>
+        <ul>
+          <li>这个 Skill 怎么装进 WorkBuddy？</li>
+          <li>我该对 AI 说什么，它才能懂我要什么？</li>
+          <li>AI 会给我什么文件，能不能直接上课用？</li>
+          <li>备课、出卷、做词汇练习，分别该用哪个入口？</li>
+        </ul>
+        <p>本手册按 <strong>安装 → 入口 → 提示词 → 输出 → 场景</strong> 的顺序，把每一步都变成可点击、可复制的交互式说明。</p>
+      </div>
+
+      <div class="card" id="install">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🚀</span>第一步：安装 Skill</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">打开 WorkBuddy</div>
+              <div class="step-desc">确保您已经登录并处于当前工作空间（项目目录为教材分析实验知识库）。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">安装总入口（推荐）</div>
+              <div class="step-desc">直接发送消息：<span style="color:var(--color-accent);font-weight:600">“安装 skill ai-english-teaching-design”</span>。安装后，词汇教学、单元备课、命题三大模块都能从该入口调度。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">或按模块单独安装</div>
+              <div class="step-desc">如果只想用某个模块，可分别安装：english-vocab-toolkit（词汇）、english-unit-lesson-design（备课）、english-exam-designer（命题）。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-title">验证安装</div>
+              <div class="step-desc">安装成功后，输入 <span style="color:var(--color-accent);font-weight:600">“帮我做 8A Unit 4 的词汇分级清单”</span>，AI 应能识别并进入对应流程。</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="card-subtitle">安装方式速查表</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Skill 名称</th><th>功能</th><th>推荐安装方式</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ai-english-teaching-design</td><td>总入口（词汇 + 备课 + 命题）</td><td>对 WorkBuddy 说：安装 skill ai-english-teaching-design</td></tr>
+              <tr><td>english-vocab-toolkit</td><td>词汇教学 6 大工具</td><td>安装 skill english-vocab-toolkit</td></tr>
+              <tr><td>english-unit-lesson-design</td><td>单元教学设计</td><td>安装 skill english-unit-lesson-design</td></tr>
+              <tr><td>english-exam-designer</td><td>试卷命制</td><td>安装 skill english-exam-designer</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skill 总览 -->
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Overview</div>
+        <h2 class="section-title" id="overview-title">Skill 总览</h2>
+        <p class="section-lead">四个 Skill 覆盖一线教师最频繁的三大需求：词汇资源、单元备课、试卷命制。</p>
+      </header>
+
+      <div class="skill-grid">
+        <article class="skill-card" onclick="jumpTo('vocab')" role="button" tabindex="0" aria-label="查看词汇教学工具集">
+          <div class="icon-wrap" aria-hidden="true">📚</div>
+          <h4>词汇教学工具集</h4>
+          <p>6 大工具：分级清单、语境完形、思维导图、词族扩展、分级阅读、词汇竞答。</p>
+          <span class="tag">english-vocab-toolkit</span>
+        </article>
+        <article class="skill-card" onclick="jumpTo('lesson')" role="button" tabindex="0" aria-label="查看单元教学设计">
+          <div class="icon-wrap" aria-hidden="true">📝</div>
+          <h4>单元教学设计</h4>
+          <p>单元整体设计 → 分课时教案 → 教学活动 → HTML/PPTX 课件，两步审核。</p>
+          <span class="tag">english-unit-lesson-design</span>
+        </article>
+        <article class="skill-card" onclick="jumpTo('exam')" role="button" tabindex="0" aria-label="查看英语试卷命制">
+          <div class="icon-wrap" aria-hidden="true">📋</div>
+          <h4>英语试卷命制</h4>
+          <p>模仿浙江中考 / 温州期末命题风格，7 步协同出卷。</p>
+          <span class="tag">english-exam-designer</span>
+        </article>
+        <article class="skill-card" onclick="jumpTo('start')" role="button" tabindex="0" aria-label="查看 AI 辅助教学设计总入口">
+          <div class="icon-wrap" aria-hidden="true">🎛️</div>
+          <h4>AI 辅助教学设计总入口</h4>
+          <p>三合一总入口，自动判断需求并调度词汇 / 备课 / 命题模块。</p>
+          <span class="tag">ai-english-teaching-design</span>
+        </article>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🎯</span>选择建议</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>您想做什么</th><th>推荐入口</th><th>理由</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>做单词练习、词族卡、阅读材料</td><td>词汇教学工具集</td><td>专门生成可交互 HTML 词汇资源</td></tr>
+              <tr><td>写教案、做 PPT</td><td>单元教学设计</td><td>先教案后课件，符合备课流程</td></tr>
+              <tr><td>出单元卷 / 月考 / 期中 / 期末卷</td><td>英语试卷命制</td><td>7 步确认，题型贴合温州</td></tr>
+              <tr><td>需求不固定，想让 AI 自动判断</td><td>AI 辅助教学设计总入口</td><td>自动路由到对应模块</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 词汇教学 -->
+    <section class="section" id="vocab" aria-labelledby="vocab-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Vocabulary</div>
+        <h2 class="section-title" id="vocab-title">词汇教学工具集</h2>
+        <p class="section-lead">一句话：告诉 AI 年级 / 单元，选择工具类型，AI 会生成可直接上课或打印的交互式 HTML 素材。</p>
+      </header>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🔧</span>6 大工具及输出</h3>
+        <div class="tool-list">
+          <div class="tool-item">
+            <div class="tool-num">1</div>
+            <div>
+              <h5>词汇分级清单</h5>
+              <p>将单元词分为 A 级核心 / B 级拓展 / C 级认读，含构词法、搭配、教学建议。</p>
+              <span class="tool-out">输出：HTML + DOCX + PDF 三件套</span>
+            </div>
+          </div>
+          <div class="tool-item">
+            <div class="tool-num">2</div>
+            <div>
+              <h5>词汇语境练习</h5>
+              <p>用目标词编写 80 词短文并挖空，生成乱序词库完形填空，带解析。</p>
+              <span class="tool-out">输出：交互式 HTML（可导出 Word）</span>
+            </div>
+          </div>
+          <div class="tool-item">
+            <div class="tool-num">3</div>
+            <div>
+              <h5>词汇思维导图</h5>
+              <p>按语义场四维分类，中心节点 → 四分支 → 子群 → 单词芯片。</p>
+              <span class="tool-out">输出：交互式 HTML（可折叠、点击弹窗）</span>
+            </div>
+          </div>
+          <div class="tool-item">
+            <div class="tool-num">4</div>
+            <div>
+              <h5>词族扩展卡</h5>
+              <p>以词根为核心展示派生词，前缀 / 后缀高亮 + 词缀解析 + 英式发音。</p>
+              <span class="tool-out">输出：交互式 HTML</span>
+            </div>
+          </div>
+          <div class="tool-item">
+            <div class="tool-num">5</div>
+            <div>
+              <h5>分级阅读材料</h5>
+              <p>输入目标词生成含这些词的短文，目标词高亮、点击查词、5 道理解题。</p>
+              <span class="tool-out">输出：交互式 HTML（可导出 Word）</span>
+            </div>
+          </div>
+          <div class="tool-item">
+            <div class="tool-num">6</div>
+            <div>
+              <h5>词汇竞答</h5>
+              <p>输入 20 词生成 10 道语境选择题，实时计分 + 结果页 + 朗读题干。</p>
+              <span class="tool-out">输出：交互式 HTML</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">📝</span>使用流程</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">说出需求</div>
+              <div class="step-desc">提示词至少包含：<strong>年级 / 册别 + 单元 + 工具类型</strong>。例如：“8A Unit 4 做词汇分级清单”。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">确认难度</div>
+              <div class="step-desc">AI 会按年级自动映射 CEFR 难度（7A=A1，7B/8A=A2，8B/9A=B1）。如想调整，直接说“用 A2 难度”或“适合中等偏下学生”。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">AI 读取教材并生成</div>
+              <div class="step-desc">AI 会从内置教材 / 教师用书提取目标单元词汇，按模板生成 HTML 文件。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-title">下载 / 预览 / 打印</div>
+              <div class="step-desc">生成的 HTML 可直接浏览器打开；词汇分级清单还会同时给出 DOCX 和 PDF，方便打印发给学生。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">💡</span>常用提示词示例（点击复制）</h3>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          帮我做 8A Unit 4 Digital Life 的词汇分级清单，输出 HTML + Word + PDF 三件套。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          给 7B Unit 3 Food Matters 做一份词汇语境练习，难度 A2，用于课后作业。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          生成 8B Unit 1 Career Talks 的词汇思维导图，用于单元复习板书。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          用单词 digital, screen, device, online, connect, information, app, habit 做一份分级阅读材料，B1 难度。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          为 9A Unit 1 出一份词汇竞答，10 道题，适合课堂互动检测。
+        </div>
+      </div>
+    </section>
+
+    <!-- 单元教学设计 -->
+    <section class="section" id="lesson" aria-labelledby="lesson-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Lesson Design</div>
+        <h2 class="section-title" id="lesson-title">单元教学设计</h2>
+        <p class="section-lead">核心原则：先教案，后课件。AI 先生成 DOCX 教案供您审核，确认后再生成 HTML/PPTX 课件。</p>
+      </header>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🔄</span>两步审核流程</h3>
+        <div class="output-flow">
+          <div class="output-node"><strong>阶段一</strong>DOCX 教案生成</div>
+          <span class="output-arrow" aria-hidden="true">→</span>
+          <div class="output-node"><strong>教师审核</strong>确认内容</div>
+          <span class="output-arrow" aria-hidden="true">→</span>
+          <div class="output-node"><strong>阶段二</strong>HTML/PPTX 课件</div>
+        </div>
+        <div class="tip">
+          <span class="tip-icon" aria-hidden="true">💡</span>
+          <div><strong>提示：</strong>不要一次性要求 AI 同时输出教案和课件，否则质量不可控。先审教案，再出课件。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">📝</span>使用流程</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">说明备课需求</div>
+              <div class="step-desc">例如：“8A Unit 4 L2 Understanding ideas Reading 课时教案”。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">AI 读取教材 / 教师用书 / 课标</div>
+              <div class="step-desc">AI 按目标单元提取 What/Why/How 文本解读、教学目标、重难点。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">生成 DOCX 教案</div>
+              <div class="step-desc">教案包含：文本解读、教学目标、重难点、教学步骤、评价设计、分层作业、板书、课标依据。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-title">教师审核并修改</div>
+              <div class="step-desc">您可回复“把 Lead-in 改成小组讨论”“作业增加一道选做题”等，AI 会修改后再给您。</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div>
+              <div class="step-title">确认后生成课件</div>
+              <div class="step-desc">说“教案可以了，生成 HTML 课件”或“做成 PPT”。推荐 HTML（reveal.js），课堂交互更好。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">💡</span>常用提示词示例（点击复制）</h3>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          帮我写 8A Unit 4 L2 Understanding ideas Reading 的课时教案。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          生成 7B Unit 3 的单元整体教学设计，包含 8 课时规划。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          教案已确认，请生成对应的 HTML 课件，16:9 宽屏，包含评价量规页。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          为这节阅读课设计一个板书和一份分层作业单。
+        </div>
+      </div>
+    </section>
+
+    <!-- 英语试卷命制 -->
+    <section class="section" id="exam" aria-labelledby="exam-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Exam Design</div>
+        <h2 class="section-title" id="exam-title">英语试卷命制</h2>
+        <p class="section-lead">模仿浙江中考 / 温州期末命题风格，教师与 AI 分步协同，7 步确认后出品试卷。</p>
+      </header>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🔄</span>7 步协同流程</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><div><div class="step-title">试卷定位</div><div class="step-desc">确认类型、年级、范围、满分、时长、特殊需求。</div></div></div>
+          <div class="step"><div class="step-num">2</div><div><div class="step-title">教材提取</div><div class="step-desc">提取单元主题、核心词汇、语法点、语篇类型。</div></div></div>
+          <div class="step"><div class="step-num">3</div><div><div class="step-title">语篇选材</div><div class="step-desc">为阅读、完形、语法填空等题型选择或改编语篇。</div></div></div>
+          <div class="step"><div class="step-num">4</div><div><div class="step-title">逐题型命题</div><div class="step-desc">按听力 → 阅读 → 任务型 → 情景交际 → 完形 → 词汇 → 语法 → 书面表达顺序推进。</div></div></div>
+          <div class="step"><div class="step-num">5</div><div><div class="step-title">答案与评分</div><div class="step-desc">生成答案、解析、评分标准、参考范文。</div></div></div>
+          <div class="step"><div class="step-num">6</div><div><div class="step-title">整卷排版</div><div class="step-desc">套用 HTML 试卷模板，输出可直接打印的试卷。</div></div></div>
+          <div class="step"><div class="step-num">7</div><div><div class="step-title">插图与完善</div><div class="step-desc">完善图表、格式，最终交付 HTML / DOCX / Markdown。</div></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">💡</span>常用提示词示例（点击复制）</h3>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          帮我出一份 8A Unit 1 单元检测卷，满分 100 分，时长 60 分钟。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          命制一份八年级下学期期中英语试卷，范围 7B Unit 1-4，模仿温州期末题型。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          给 9A 出一份中考模拟卷，包含听力、阅读、完形、词汇运用、语法填空和书面表达。
+        </div>
+        <div class="prompt-box">
+          <button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>
+          做一份 7B Unit 3 的课后练习，难度中等，10 分钟完成。
+        </div>
+      </div>
+    </section>
+
+    <!-- 提示词示例库 -->
+    <section class="section" id="prompts" aria-labelledby="prompts-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Prompt Library</div>
+        <h2 class="section-title" id="prompts-title">提示词示例库</h2>
+        <p class="section-lead">提示词越具体，AI 越省心。以下模板可直接复制，把括号内容换成您的实际情况即可。</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="提示词分类">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-vocab" id="tab-btn-vocab" onclick="switchTab(this,'tab-vocab')">词汇教学</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-lesson" id="tab-btn-lesson" onclick="switchTab(this,'tab-lesson')">单元备课</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-exam" id="tab-btn-exam" onclick="switchTab(this,'tab-exam')">试卷命制</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-combo" id="tab-btn-combo" onclick="switchTab(this,'tab-combo')">组合场景</button>
+      </div>
+
+      <div id="tab-vocab" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-vocab">
+        <div class="card">
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>给 [册别 Unit X] 做词汇分级清单，输出 HTML + Word + PDF 三件套。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>给 [册别 Unit X] 做词汇语境练习，难度 [A1/A2/B1/B2]，用于 [课堂/课后/检测]。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>生成 [册别 Unit X] 的词汇思维导图，用于 [板书/复习/自学]。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>为 [册别 Unit X] 做词族扩展卡，重点词根：[root1, root2]。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>用这些单词 [word1, word2, ...] 生成一篇分级阅读材料，难度 [A2/B1]，含 5 道理解题。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>为 [册别 Unit X] 出一份词汇竞答，[10/15/20] 道题，适合课堂互动。</div>
+        </div>
+      </div>
+
+      <div id="tab-lesson" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-lesson">
+        <div class="card">
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>帮我写 [册别 Unit X] L[课时] [板块] 的课时教案。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>生成 [册别 Unit X] 的单元整体教学设计，包含 [6/8] 课时规划。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>教案已确认，请生成对应的 HTML 课件，要求包含评价量规页和课堂小测。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>为这节课设计一份板书设计和一份分层作业单。</div>
+        </div>
+      </div>
+
+      <div id="tab-exam" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-exam">
+        <div class="card">
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>帮我出一份 [册别 Unit X] 单元检测卷，满分 [100/120]，时长 [60/90/100] 分钟。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>命制一份 [年级] [月考/期中/期末] 英语试卷，范围 [Unit X-Y]，模仿温州期末题型。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>给九年级出一份中考模拟卷，包含听力、阅读、完形、词汇运用、语法填空和书面表达。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>做一份 [册别 Unit X] 的课后练习，难度 [基础/中等/较难]，[10/15] 分钟完成。</div>
+        </div>
+      </div>
+
+      <div id="tab-combo" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-combo">
+        <div class="card">
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>我要备 [册别 Unit X]，先出词汇分级清单，再写 L2 阅读教案，最后做一份单元检测卷。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>给 [册别 Unit X] 做一份单元复习包：思维导图 + 词汇竞答 + 分层作业。</div>
+          <div class="prompt-box"><button class="copy" onclick="copyText(this)" aria-label="复制提示词"><span aria-hidden="true">📋</span> 复制</button>帮我做公开课资源：8A Unit 4 L2 Reading 教案 + HTML 课件 + 评价量规。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 输出结果说明 -->
+    <section class="section" id="output" aria-labelledby="output-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Outputs</div>
+        <h2 class="section-title" id="output-title">输出结果说明</h2>
+        <p class="section-lead">AI 生成的文件默认保存在当前项目目录的 outputs/ 文件夹下，您可以直接打开、编辑或打印。</p>
+      </header>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">📁</span>输出文件格式对照</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Skill / 模块</th><th>常见输出文件</th><th>用途</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>词汇分级清单</td><td>HTML、DOCX、PDF</td><td>备课整理、打印发学生、学期词汇规划</td></tr>
+              <tr><td>词汇语境练习</td><td>HTML（可导出 Word）</td><td>课堂练习、课后作业、随堂检测</td></tr>
+              <tr><td>词汇思维导图</td><td>HTML</td><td>板书展示、单元复习、学生自学</td></tr>
+              <tr><td>词族扩展卡</td><td>HTML</td><td>构词法教学、词汇拓展</td></tr>
+              <tr><td>分级阅读材料</td><td>HTML（可导出 Word）</td><td>阅读训练、课外拓展</td></tr>
+              <tr><td>词汇竞答</td><td>HTML</td><td>课堂互动、趣味检测</td></tr>
+              <tr><td>单元教学设计</td><td>MD、DOCX、HTML/PPTX</td><td>教案审核、上课课件</td></tr>
+              <tr><td>试卷命制</td><td>HTML、DOCX、Markdown</td><td>打印试卷、编辑答案解析</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🖥️</span>HTML 文件怎么用</h3>
+        <ul>
+          <li><strong>上课：</strong>用浏览器打开 HTML 课件，连接投影仪或一体机即可放映。</li>
+          <li><strong>打印：</strong>按 Ctrl+P（或 Cmd+P），勾选“背景图形”，即可保留彩色样式。</li>
+          <li><strong>发学生：</strong>HTML 文件可拷贝到班级群，学生手机 / 平板打开即可互动练习。</li>
+          <li><strong>字号调节：</strong>页面右上角一般有 A⁻/A/A⁺ 按钮，可调整字体大小。</li>
+          <li><strong>朗读：</strong>点击单词或题干旁的小喇叭图标，可播放英式女声发音。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 教学场景推荐 -->
+    <section class="section" id="scenarios" aria-labelledby="scenarios-title">
+      <header class="section-header">
+        <div class="section-eyebrow">Scenarios</div>
+        <h2 class="section-title" id="scenarios-title">教学场景推荐</h2>
+        <p class="section-lead">按常见教学场景，快速找到该用哪个工具、怎么输入提示词。</p>
+      </header>
+
+      <div class="card">
+        <h3 class="card-title"><span class="icon" aria-hidden="true">🎯</span>场景 → Skill → 提示词</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>教学场景</th><th>推荐工具</th><th>参考提示词</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>新单元备课</td><td>词汇分级清单</td><td>“8A Unit 4 做词汇分级清单”</td></tr>
+              <tr><td>课堂词汇导入</td><td>词汇思维导图</td><td>“8A Unit 4 词汇思维导图，用于板书”</td></tr>
+              <tr><td>词汇深度学习</td><td>词族扩展卡</td><td>“8A Unit 4 词族扩展卡，重点词根 digital, connect”</td></tr>
+              <tr><td>课堂练习</td><td>词汇语境练习</td><td>“8A Unit 4 词汇语境练习，A2 难度”</td></tr>
+              <tr><td>课后阅读拓展</td><td>分级阅读材料</td><td>“用 8A U4 目标词生成 B1 分级阅读”</td></tr>
+              <tr><td>课堂互动检测</td><td>词汇竞答</td><td>“8A Unit 4 词汇竞答，10 道题”</td></tr>
+              <tr><td>单元复习</td><td>思维导图 + 竞答</td><td>“8A Unit 4 单元复习包：思维导图 + 竞答”</td></tr>
+              <tr><td>写教案</td><td>单元教学设计</td><td>“8A Unit 4 L2 Reading 教案”</td></tr>
+              <tr><td>做课件</td><td>单元教学设计</td><td>“教案确认，生成 HTML 课件”</td></tr>
+              <tr><td>出单元卷</td><td>英语试卷命制</td><td>“8A Unit 4 单元检测卷，100 分 60 分钟”</td></tr>
+              <tr><td>出期中 / 期末卷</td><td>英语试卷命制</td><td>“八年级下期中英语试卷，范围 7B U1-4”</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <header class="section-header">
+        <div class="section-eyebrow">FAQ</div>
+        <h2 class="section-title" id="faq-title">常见问题</h2>
+        <p class="section-lead">老师们最可能遇到的问题，提前备好答案。</p>
+      </header>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>Skill 安装后没有反应怎么办？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>先确认是否成功安装。可尝试发送“帮我做 8A Unit 4 词汇分级清单”。如仍无反应，检查 WorkBuddy 是否已加载该工作空间，或尝试重新安装。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>AI 生成的教案能直接用吗？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>AI 生成的是基于教材和课标的初稿，建议您审核后再使用。重点关注：学情是否贴合本班、活动难度是否合适、作业分层是否合理。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>HTML 课件没有动画怎么办？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>HTML 课件使用 reveal.js，按键盘 ↓/→ 键可逐条揭示内容。若用鼠标，点击页面也可触发。如完全无反应，请检查网络（reveal.js 从 CDN 加载）。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>PPTX 课件没有逐条动画怎么办？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>python-pptx 无法原生生成逐条动画。可导入项目目录中的 VBA 宏一键添加，或在 PowerPoint 中手动设置“动画 → 淡入 → 单击时”。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>试卷会不会和往年真题重复？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>Skill 禁止复制参考试卷原题。AI 会模仿题型和风格，但语篇和题目会重新创作或改编，请最终审核即可。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>怎么让 AI 更懂我的需求？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>提示词中尽量包含：年级 / 册别、单元、具体产物（清单 / 教案 / 试卷）、难度、使用场景。信息越完整，AI 越不需要反复追问。</div></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" onclick="toggleFaq(this)">
+            <span>生成的文件存在哪里？</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><div>默认保存在当前项目目录的 outputs/ 文件夹下。WorkBuddy 回复中也会列出具体文件路径，点击即可打开。</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>本手册由 WorkBuddy 自动生成 · 内容基于当前项目内的 Skill 配置文件</p>
+    </footer>
+  </main>
+
+  <button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到顶部">↑</button>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const sections = Array.from(document.querySelectorAll('.section[id]'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item'));
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      const menuToggle = document.querySelector('.menu-toggle');
+      const backTop = document.getElementById('backTop');
+      const scrollProgress = document.getElementById('scrollProgress');
+      const searchInput = document.getElementById('searchInput');
+      const searchStatus = document.getElementById('searchStatus');
+
+      let lastScroll = 0;
+
+      function onScroll() {
+        const scrollY = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+        scrollProgress.style.width = progress + '%';
+
+        let current = sections[0]?.id || '';
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= 140) current = sec.id;
+        }
+        navItems.forEach(item => {
+          const isActive = item.dataset.target === current;
+          item.classList.toggle('active', isActive);
+          item.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+
+        backTop.classList.toggle('visible', scrollY > 500);
+        lastScroll = scrollY;
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+        menuToggle.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+
+      window.toggleSidebar = function() {
+        sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+      };
+      window.closeSidebar = closeSidebar;
+
+      window.jumpTo = function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        closeSidebar();
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 50);
+        if (history.replaceState) history.replaceState(null, null, '#' + id);
+      };
+
+      // 键盘支持：卡片回车跳转
+      document.querySelectorAll('.skill-card').forEach(card => {
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+
+      // Tab 切换
+      window.switchTab = function(btn, contentId) {
+        const parent = btn.parentElement;
+        const buttons = parent.querySelectorAll('.tab');
+        const contents = parent.parentElement.querySelectorAll('.tab-content');
+        buttons.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        contents.forEach(c => c.classList.remove('active'));
+        const content = document.getElementById(contentId);
+        if (content) content.classList.add('active');
+      };
+
+      // FAQ 折叠
+      window.toggleFaq = function(btn) {
+        const item = btn.parentElement;
+        const isOpen = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      };
+
+      // 复制提示词
+      window.copyText = function(btn) {
+        const box = btn.closest('.prompt-box');
+        if (!box) return;
+        const text = box.childNodes.length ? getTextExcludingButton(box, btn) : box.innerText;
+        navigator.clipboard.writeText(text.trim()).then(() => {
+          btn.classList.add('copied');
+          btn.innerHTML = '<span aria-hidden="true">✓</span> 已复制';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<span aria-hidden="true">📋</span> 复制';
+          }, 1500);
+        }).catch(() => {
+          btn.textContent = '复制失败';
+          setTimeout(() => { btn.innerHTML = '<span aria-hidden="true">📋</span> 复制'; }, 1500);
+        });
+      };
+
+      function getTextExcludingButton(box, btn) {
+        let text = '';
+        for (const node of box.childNodes) {
+          if (node === btn || node.contains?.(btn)) continue;
+          text += node.textContent || '';
+        }
+        return text;
+      }
+
+      // 搜索高亮（修复 DOM 破坏问题）
+      let originalHtml = null;
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const q = this.value.trim();
+        if (!q) {
+          clearHighlights();
+          return;
+        }
+        performSearch(q);
+      });
+
+      searchInput.addEventListener('input', function() {
+        if (!this.value.trim()) clearHighlights();
+      });
+
+      function performSearch(q) {
+        clearHighlights();
+        const main = document.querySelector('.main');
+        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+          acceptNode: node => {
+            const parent = node.parentElement;
+            if (!parent || parent.closest('.copy') || parent.closest('.search-bar')) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+
+        const matches = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          const text = node.textContent;
+          const lower = text.toLowerCase();
+          const qLower = q.toLowerCase();
+          let idx = lower.indexOf(qLower);
+          while (idx !== -1) {
+            matches.push({ node, start: idx, end: idx + q.length });
+            idx = lower.indexOf(qLower, idx + q.length);
+          }
+        }
+
+        if (matches.length === 0) {
+          searchStatus.textContent = '未找到“' + q + '”相关内容';
+          return;
+        }
+
+        // 从后往前替换，避免节点偏移问题
+        for (let i = matches.length - 1; i >= 0; i--) {
+          const { node, start, end } = matches[i];
+          const parent = node.parentNode;
+          const before = document.createTextNode(node.textContent.slice(0, start));
+          const highlight = document.createElement('mark');
+          highlight.className = 'highlight';
+          highlight.textContent = node.textContent.slice(start, end);
+          const after = document.createTextNode(node.textContent.slice(end));
+          parent.insertBefore(before, node);
+          parent.insertBefore(highlight, node);
+          parent.insertBefore(after, node);
+          parent.removeChild(node);
+        }
+
+        searchStatus.innerHTML = '找到 <strong>' + matches.length + '</strong> 处匹配';
+        matches[0].node.parentElement?.querySelector('.highlight')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function clearHighlights() {
+        const main = document.querySelector('.main');
+        const highlights = main.querySelectorAll('.highlight');
+        highlights.forEach(el => {
+          const parent = el.parentNode;
+          parent.insertBefore(document.createTextNode(el.textContent), el);
+          parent.removeChild(el);
+          parent.normalize();
+        });
+        searchStatus.textContent = '';
+      }
+
+      // ESC 关闭侧边栏
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+          closeSidebar();
+        }
+      });
+
+      // 根据 URL hash 初始化
+      if (window.location.hash) {
+        const id = window.location.hash.slice(1);
+        const el = document.getElementById(id);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: 'auto' }), 0);
+      }
+
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
